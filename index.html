@@ -532,7 +532,7 @@ const trilho=()=>{const lg_=innerWidth>=innerHeight,z0=ZP+(lg_?31:27.5),p0=lg_?.
  const n=k.length,m=k.map(()=>[0,0,0,0,0,0]);for(let c=1;c<6;c++)for(let i=1;i<n-1;i++){const h0=k[i][0]-k[i-1][0],h1=k[i+1][0]-k[i][0],d0=(k[i][c]-k[i-1][c])/h0,d1=(k[i+1][c]-k[i][c])/h1;m[i][c]=d0*d1<=0?0:(3*(h0+h1))/((2*h1+h0)/d0+(h1+2*h0)/d1)}return{k,m}};
 const naCurva=t=>{const{k,m}=K,n=k.length;t=cl(t,0,k[n-1][0]);let i=0;while(i<n-2&&t>k[i+1][0])i++;const h=k[i+1][0]-k[i][0],u=(t-k[i][0])/h,a=u*u*(3-2*u),r=[];for(let c=1;c<6;c++)r.push(k[i][c]*(1-a)+k[i+1][c]*a+h*(u*(1-u)*(1-u)*m[i][c]-u*u*(1-u)*m[i+1][c]));return r};
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let ry=0,rp=0,passada=0,ant=null,pisadas=0; const toques=Array.from({length:5},()=>[9,9,0,0]);let tq=0;
+let passada=0,ant=null,pisadas=0; const toques=Array.from({length:5},()=>[9,9,0,0]);let tq=0;
 const parado=()=>{for(let i=0;i<5;i++)if(T>Ch[i]-.6&&T<Sa[i]+.2)return i;return-1};
 // assinaturas: cada nome e uma sequencia de tracos (pontos em alturas de letra), escrita na ordem da mao
 const ASS=(()=>{const PT=[.030,.026,.030],A={
@@ -578,20 +578,19 @@ const ASS=(()=>{const PT=[.030,.026,.030],A={
 const LG=[];let lg=-1;
 const legenda=()=>{const n=entrou<0?-1:LG.findIndex(l=>T>=l[0]&&T<l[1]);if(n!==lg){lg=n;if(n>=0){$('t1').textContent=LG[n][2];$('t2').textContent=LG[n][3]}$('pe').classList.toggle('sumiu',n<0)}const f=entrou>=0&&T>FIM-1.5;$('de_novo').classList.toggle('sumiu',!f);document.body.classList.toggle('fim',f)};
 let evi=0;const EV=[[4.9,s=>s.porta()],[6.4,s=>s.luz()],[6.9,s=>s.luz()],[7.4,s=>s.luz()],...Ch.map((c,i)=>[c-3.4,s=>s.pano()]),...[0,1,2,3].map(i=>[Sa[i],s=>s.voo()]),...[0,1,2,3].map(i=>[T1[i]+.3,s=>s.pena()]),[Ch[1]+2.6,s=>s.sino(0)],[Ch[2]+2.6,s=>s.sino(0)],[Ch[3]+2.6,s=>s.sino(1)],[T1[4]+.5,s=>s.sino(2)]].sort((a,b)=>a[0]-b[0]);
-const passo=dt=>{agora+=dt;T=entrou<0?0:agora-entrou;if(!dedo){ry*=Math.pow(.12,dt);rp*=Math.pow(.12,dt)}for(const t of toques){t[2]*=Math.pow(.12,dt);t[3]*=Math.pow(.12,dt);if(!dedo&&Math.abs(t[2])+Math.abs(t[3])<2e-4)t[2]=t[3]=0}if(!dedo&&Math.abs(ry)+Math.abs(rp)<3e-4)ry=rp=0;
+const passo=dt=>{agora+=dt;T=entrou<0?0:agora-entrou;for(const t of toques){t[2]*=Math.pow(.12,dt);t[3]*=Math.pow(.12,dt);if(!dedo&&Math.abs(t[2])+Math.abs(t[3])<2e-4)t[2]=t[3]=0}
  if(entrou>=0)while(evi<EV.length&&EV[evi][0]<=T){if(som&&T-EV[evi][0]<1)EV[evi][1](som);evi++}legenda()};
 // ---------- desenho ----------
 const medir=()=>{const cw=innerWidth,ch=innerHeight;let k=Math.min(devicePixelRatio||1,2.5);k=Math.min(k,Math.sqrt(1.5e6/(cw*ch)));const w=Math.max(2,Math.round(cw*k)),h=Math.max(2,Math.round(ch*k));if(w===W&&h===H)return;W=cv.width=w;H=cv.height=h;K=trilho();if(F){gl.deleteFramebuffer(F.f);gl.deleteTexture(F.c);gl.deleteTexture(F.a)}F=alvoFB(W,H,true);novaSala(W,H)};
-const inc=[0,0],incA=[0,0];// nitidez de cada instante do passeio: medida antes de comecar, para o custo de cada quadro caber sempre no mesmo tempo
+// nitidez de cada instante do passeio: medida antes de comecar, para o custo de cada quadro caber sempre no mesmo tempo
 let TB=[];const nitidez=t=>{let i=0;while(i<TB.length-1&&TB[i+1][0]<=t)i++;const a=TB[i],b=TB[i+1];return!a?1:!b||t<a[0]?a[1]:mx(a[1],b[1],(t-a[0])/(b[0]-a[0]))};
 let vista=null,guardado='',parou=false;
 const reduz=(f,m,w,h)=>{gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f);gl.readBuffer(gl.COLOR_ATTACHMENT0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,m.f);gl.blitFramebuffer(0,0,w,h,0,0,m.a,m.b,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.activeTexture(gl.TEXTURE0+m.u);gl.bindTexture(gl.TEXTURE_2D,m.t);gl.generateMipmap(gl.TEXTURE_2D)};
-const desenha=()=>{if(!pronto)return;medir();const{tx,ty}=lente();for(const i of[0,1])inc[i]+=(incA[i]-inc[i])*.08;
+const desenha=()=>{if(!pronto)return;medir();const{tx,ty}=lente();
  let[X,Y,Z,ya,pi]=naCurva(T);
  if(ant&&!calmo){const v=Math.hypot(X-ant[0],Z-ant[1]);if(v<.4&&T<Sa[4])passada+=v}ant=[X,Z];const an=T<Sa[4]&&!calmo&&Z<ZP+1?1:0,ph=passada/.72*Math.PI;if(Math.floor(passada/.72)>pisadas){pisadas=Math.floor(passada/.72);if(an)som?.pe(pisadas)}
  Y+=Math.abs(Math.sin(ph))*.016*an;X+=Math.sin(ph)*.006*an;
- const q0=parado();let solto=1;for(let i=0;i<5;i++)solto=Math.min(solto,1-ss(Ch[i]-1.4,Ch[i],T)*(1-ss(Sa[i],Sa[i]+1,T)));ya+=inc[0]*.10*solto;pi-=inc[1]*.05*solto;
- ya+=ry;pi=cl(pi+rp,-1,1);
+ const q0=parado();
  const cf=[Math.sin(ya)*Math.cos(pi),Math.sin(pi),-Math.cos(ya)*Math.cos(pi)],cr=[Math.cos(ya),0,Math.sin(ya)],cu=[cr[1]*cf[2]-cr[2]*cf[1],cr[2]*cf[0]-cr[0]*cf[2],cr[0]*cf[1]-cr[1]*cf[0]];vista={P:[X,Y,Z],cf,cr,cu,tx,ty};
  // qual tinta esta viva, e em que ponto do voo
  let n=-1;for(let i=0;i<5;i++)if(entrou>=0&&T>=T0[i])n=i;const temT=n>=0,b=Q[Math.max(n,0)],ia=n>0&&T<T1[n]?n-1:Math.max(n,0),a=Q[ia],mesmo=ia===Math.max(n,0),p=temT?cl((T-T0[n])/(T1[n]-T0[n]),0,1):0;
@@ -643,18 +642,17 @@ const audio=()=>{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)
  som={caco:()=>{for(let k=0;k<14;k++){const t=ac.currentTime+k*.055+Math.random()*.05;nota(86+[0,3,5,8,10,12][Math.random()*6|0],t,.35,.022)}},pe:k=>golpe(k%2?230:290,.20,.10),mar:v=>mg.gain.setTargetAtTime(v,ac.currentTime,1.2),porta:()=>{golpe(120,.9,.7);sopro(90,190,.30,4)},luz:()=>golpe(900,.20,.12),pano:()=>sopro(300,900,.10,1.6),voo:()=>sopro(260,1500,.13,5.5),pena:()=>{for(let k=0;k<15;k++)golpe(2600+Math.random()*2200,.035+Math.random()*.03,.09+Math.random()*.07,ac.currentTime+.02+k*.122+Math.random()*.03)},sino:q=>[[74,78,81],[66,73,78,81],[62,69,74,78,81,86]][q].forEach((m,k)=>nota(m,ac.currentTime+.1+k*.2,4,.13))};
  document.addEventListener('visibilitychange',()=>document.hidden?ac.suspend():ac.resume())};
 
-// ---------- dedo, mouse, inclinacao ----------
+// ---------- dedo na tinta (a camera segue so o passeio: nada a vira) ----------
 const raio=(x,y)=>{const v=vista,a=(x/innerWidth*2-1)*v.tx,b=(1-y/innerHeight*2)*v.ty;return[0,1,2].map(i=>v.cf[i]+v.cr[i]*a+v.cu[i]*b)};
 const naTela=(e,i)=>{const d=raio(e.clientX,e.clientY),q=Q[i],den=d[0]*q.N[0]+d[2]*q.N[2];if(den>=-1e-4)return null;const o=[0,1,2].map(k=>q.O[k]-vista.P[k]),t=(o[0]*q.N[0]+o[2]*q.N[2])/den,w=[0,1,2].map(k=>d[k]*t-o[k]),lx=w[0]*q.R[0]+w[2]*q.R[2],S=q.h/VIS*MUNDO;return Math.abs(lx)<q.h*LARG/2+.15&&Math.abs(w[1])<q.h/2+.15?{x:lx/S+.24,y:.555556-w[1]/S}:null};
 let dedo=null;
-cv.addEventListener('pointerdown',e=>{if(entrou<0||!vista)return;cv.setPointerCapture(e.pointerId);const i=parado();dedo={x:e.clientX,y:e.clientY,q:i>=0?naTela(e,i):null}});
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!girou){incA[0]=e.clientX/innerWidth*2-1;incA[1]=e.clientY/innerHeight*2-1}if(!dedo)return;const dx=e.clientX-dedo.x,dy=e.clientY-dedo.y;dedo.x=e.clientX;dedo.y=e.clientY;const i=parado(),h=i>=0?naTela(e,i):null;
+cv.addEventListener('pointerdown',e=>{if(entrou<0||!vista)return;cv.setPointerCapture(e.pointerId);const i=parado();dedo={q:i>=0?naTela(e,i):null}});
+cv.addEventListener('pointermove',e=>{if(!dedo)return;const i=parado(),h=i>=0?naTela(e,i):null;
  if(h){if(dedo.q){const vx=cl(h.x-dedo.q.x,-.08,.08),vy=cl(h.y-dedo.q.y,-.08,.08),u=toques[tq];if(Math.hypot(h.x-u[0],h.y-u[1])>.045)tq=(tq+1)%5;const w=toques[tq];if(Math.hypot(w[2],w[3])<.002){w[0]=h.x;w[1]=h.y}w[0]=mx(w[0],h.x,.6);w[1]=mx(w[1],h.y,.6);w[2]=cl(w[2]+vx*.9,-.11,.11);w[3]=cl(w[3]+vy*.9,-.11,.11)}dedo.q=h}
- else{dedo.q=null;const k=2*lente().tx/innerWidth*.7;ry=cl(ry-dx*k,-.9,.9);rp=cl(rp+dy*k,-.45,.45)}});
+ else dedo.q=null});
 const solta=()=>{dedo=null};cv.addEventListener('pointerup',solta);cv.addEventListener('pointercancel',solta);
-let girou=false;const giro=()=>{let b0=null,g0=null;addEventListener('deviceorientation',e=>{if(e.beta===null)return;girou=true;b0??=e.beta;g0??=e.gamma;b0+=(e.beta-b0)*.004;g0+=(e.gamma-g0)*.004;incA[0]=cl((e.gamma-g0)/16,-1,1);incA[1]=cl((e.beta-b0)/16,-1,1)})};
 const entra=()=>{entrou=agora;evi=0;ant=null;$('porta').classList.add('sumiu')};
-$('entrar').onclick=()=>{try{audio()}catch(e){console.warn(e)}entra();const O=window.DeviceOrientationEvent;if(O&&O.requestPermission)O.requestPermission().then(r=>r==='granted'&&giro()).catch(()=>{});else giro();navigator.wakeLock?.request('screen').catch(()=>{})};
+$('entrar').onclick=()=>{try{audio()}catch(e){console.warn(e)}entra();navigator.wakeLock?.request('screen').catch(()=>{})};
 $('de_novo').onclick=()=>{$('veu').classList.remove('sumiu');setTimeout(()=>{entra();$('veu').classList.add('sumiu')},850)};
 cv.addEventListener('webglcontextlost',()=>location.reload());
 
