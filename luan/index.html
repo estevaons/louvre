@@ -26,6 +26,13 @@ button:focus-visible{outline:2px solid #f3d58f;outline-offset:3px}
 #de_novo{position:fixed;left:50%;bottom:max(3vh,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:16px;color:#f8e3b0;padding:12px 26px;border-radius:99px;background:#1a110cb8;transition:opacity 1s}
 .fim .pe{padding-bottom:calc(max(3vh,env(safe-area-inset-bottom)) + 58px)}
 #veu{position:fixed;inset:0;background:#0b0706;transition:opacity .8s;pointer-events:none}
+#carga{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:26px;background:#0b0706;transition:opacity .9s}
+#carga.sumiu{transition:opacity .9s,visibility 0s .9s}
+#carga svg{width:min(46vw,190px);height:auto;overflow:visible;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#carga .fundo{stroke:#3a2c1c}
+#carga .ouro{stroke:#e9c777;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .35s linear}
+#carga p{margin:0;font-size:17px;color:#d6c8b0;animation:pulsa 1.8s ease-in-out infinite alternate}
+@keyframes pulsa{from{opacity:.55}to{opacity:1}}
 .erro{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:32px;font-size:18px;background:#0b0706}
 </style>
 </head>
@@ -33,9 +40,15 @@ button:focus-visible{outline:2px solid #f3d58f;outline-offset:3px}
 <canvas id="c" aria-label="Passeio em 3D por uma galeria de museu. Quatro pinturas ganham vida, uma depois da outra, e no fim os fogos escrevem no céu: Feliz Ano Novo."></canvas>
 <div class="pe sumiu" id="pe" aria-live="polite"><p id="t1"></p><p id="t2"></p></div>
 <button id="de_novo" class="sumiu">Ver de novo</button>
-<div class="porta" id="porta"><h1>Louvre</h1><button class="entrar" id="entrar">Entrar</button></div>
+<div class="porta" id="porta"><h1>Louvre</h1><button class="entrar" id="entrar" disabled>Entrar</button></div>
 <div id="veu" class="sumiu"></div>
+<div id="carga" role="progressbar" aria-label="Preparando o museu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 200 124" aria-hidden="true"><g class="fundo"><path d="M4 120 100 4 196 120Z"/><path d="M52 62 100 120 148 62M28 91 52 120 124 33M172 91 148 120 76 33"/></g><g class="ouro"><path pathLength="1" d="M4 120 100 4 196 120Z"/><path pathLength="1" d="M52 62 100 120 148 62"/><path pathLength="1" d="M28 91 52 120 124 33"/><path pathLength="1" d="M172 91 148 120 76 33"/></g></svg><p id="carga_t">Preparando o museu…</p></div>
 <div class="erro" id="erro">Este navegador não consegue mostrar a sala em 3D. Tente abrir o link no Chrome ou no Safari atualizados.</div>
+<script>
+// carregamento: ate 70% e o arquivo chegando (o texto dos dados cresce enquanto a pagina baixa), o resto e a preparacao das cenas
+{const c=document.getElementById('carga'),li=c.querySelectorAll('.ouro path');let v=0;window.carga=x=>{if(x<=v)return;v=x;for(const l of li)l.style.strokeDashoffset=1-v;c.setAttribute('aria-valuenow',Math.round(v*100))};
+ const t=setInterval(()=>{const d=document.getElementById('dados');if(!d)return;let n=0;for(const k of d.childNodes)n+=k.length;carga(.70*Math.min(1,n/+'5613026'));if(v>=.70)clearInterval(t)},120)}
+</script>
 <script>// Modelo 3D da galeria, inspirado na Grande Galerie do Louvre. Usado pela pagina e pelo calculo de luz (ferramentas/assar.mjs).
 const GALERIA=(()=>{
 const W=4.4,ZB=4.5,YC=5.6,R=4.36,TH=.63,ZS=3.02,RA=2.95,ZA=3.62,{sin,cos,PI,abs,hypot,min,max,floor}=Math;
@@ -722,20 +735,21 @@ const quadro=ms=>{requestAnimationFrame(quadro);const r=ms/1000,b=r-cru;cru=r;if
  if(atraso){if(folga>1)teto=Math.min(teto,folga*.93);folga=Math.max(.62,Math.min(folga*.982,teto));bom=0}else if(parou){if(folga<1)folga+=.0006}else if(++bom>75&&folga<teto)folga=Math.min(teto,folga+.0016); // medida pessimista: a nitidez sobe devagar ate achar o limite, uma vez so
  const ob=parou?parado():-2;if(parou&&mudou!==ob){mudou=ob;if(total>60&&tarde/total>.12&&folga<.66&&passe<2){passe++;folga=1;teto=1.9}tarde=total=0}};
 // antes de abrir a porta: aquece todas as cenas e mede quanto a placa de video aguenta
-const afina=()=>{const px=new Uint8Array(4),fim=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),g=[agora,entrou,T,passada],cena_=t=>{T=agora=t;entrou=0;ant=null;desenha();fim()};for(const t of[.1,6.5,T0[0]+1,...Ch.map(c=>c+.6),...Ch.map(c=>c-2.6),SAI+13,FIM])cena_(t);
+const respira=()=>new Promise(r=>setTimeout(r));
+const afina=async()=>{const px=new Uint8Array(4),fim=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),g=[agora,entrou,T,passada],cena_=t=>{T=agora=t;entrou=0;ant=null;desenha();fim()};for(const t of[.1,6.5,T0[0]+1,...Ch.map(c=>c+.6),...Ch.map(c=>c-2.6),SAI+13,FIM]){cena_(t);carga(Math.min(.86,.76+.10*t/FIM));await respira()}
  const mede=(t,e)=>{forca=e;cena_(t);const a=performance.now();for(let i=0;i<2;i++){T+=.01;desenha()}fim();return(performance.now()-a)/2},ts=[.9,2.6,4.4,5.8,7.1,8.4,10.5,13,15.4];
  for(let i=0;i<4;i++)for(const d of[1.2,3,WK[i]-1,WK[i]+1.3])ts.push(Sa[i]+d);for(const d of[1.5,5,8.6,10.6,13,16,20,25.5])ts.push(SAI+d);
- const ini=performance.now(),lote=()=>ts.map(t=>[mede(t,.45),mede(t,.8)]);let xy=lote();
+ const ini=performance.now(),lote=async()=>{const r=[];for(const t of ts){r.push([mede(t,.45),mede(t,.8)]);carga(.86+.13*r.length/ts.length);await respira()}return r};let xy=await lote();
  const modelo=()=>xy.map(([x,y],i)=>{const b=Math.max(.5,(y-x)/(.64-.2025));return[ts[i],Math.max(.5,x-b*.2025),b]});let md=modelo();
  const cabe=()=>md.map(([t,a,b])=>[t,Math.sqrt(Math.max(.02,(cadencia()*per*510-a)/b))]);TB=cabe();
  // o ruido so atrasa, nunca adianta: na duvida mede outra vez e fica com o menor tempo
- const fraca=()=>TB.filter(x=>x[1]<.42).length>TB.length*.3;if(fraca()&&performance.now()-ini<2500){const o=lote();xy=xy.map((v,i)=>[Math.min(v[0],o[i][0]),Math.min(v[1],o[i][1])]);md=modelo();TB=cabe()}forca=0;window.__afina=Math.round(performance.now()-ini);if(fraca()){passe=1;TB=cabe()}
+ const fraca=()=>TB.filter(x=>x[1]<.42).length>TB.length*.3;if(fraca()&&performance.now()-ini<2500){const o=await lote();xy=xy.map((v,i)=>[Math.min(v[0],o[i][0]),Math.min(v[1],o[i][1])]);md=modelo();TB=cabe()}forca=0;window.__afina=Math.round(performance.now()-ini);if(fraca()){passe=1;TB=cabe()}
  // cada ponto cede ao vizinho mais pesado, para a nitidez variar devagar
- TB=TB.map((x,i)=>[x[0],cl(Math.min(x[1],TB[i-1]?.[1]*1.12||9,TB[i+1]?.[1]*1.12||9),.40,1)]);[agora,entrou,T,passada]=g;ant=null;guardado=''};
+ TB=TB.map((x,i)=>[x[0],cl(Math.min(x[1],TB[i-1]?.[1]*1.12||9,TB[i+1]?.[1]*1.12||9),.40,1)]);[agora,entrou,T,passada]=g;ant=null;guardado='';ult=cru=0;desenha();fim()};
 const fixo=url.get('t'),pula=+url.get('de')||0;
 window.__museu={cam:t=>(K||medir(),naCurva(t)),foto:t=>{T=agora=t;entrou=0;ant=null;legenda();desenha()},estado:()=>({T:+T.toFixed(2),FIM,Ch,Sa,W,H,afina:window.__afina,folga:+folga.toFixed(2),nitido:+nitidez(T).toFixed(2),TB:TB.map(x=>x[1].toFixed(2)).join(' '),passe,per,N:cadencia(),parou,legenda:lg>=0?LG[lg][2]:''}),vai:t=>{agora=t;entrou=0;evi=EV.findIndex(e=>e[0]>t);if(evi<0)evi=EV.length;ant=null},medir:()=>{const px=new Uint8Array(4),r=[];for(const t of[1,6,18,27,48,56,72,90]){T=agora=t;entrou=0;desenha();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let i=0;i<6;i++){desenha();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}r.push(t+'s:'+((performance.now()-a)/6).toFixed(0)+'ms')}return r.join(' ')+' '+W+'x'+H}};
-const im=new Image();im.onload=async()=>{assar(im);await monta();if(fixo===null){const L=await new Promise(r=>{const l=[];let u=0;const f=t=>{if(u)l.push((t-u)/1000);u=t;l.length<16?requestAnimationFrame(f):r(l.slice(3).sort((a,b)=>a-b))};requestAnimationFrame(f)});if(L[4]>.003&&L[4]<.04)per=L[4];afina();return requestAnimationFrame(quadro)}
- for(const e of document.querySelectorAll('.porta,.pe,#de_novo,#veu'))e.style.transition='none';if(+fixo>=0){entra();agora=+fixo;T=agora;passada=agora*.7;legenda()}desenha();addEventListener('resize',desenha);setTimeout(desenha,200)};
+const im=new Image();im.onload=async()=>{try{carga(.72);await respira();assar(im);carga(.74);await respira();await monta();carga(.76);if(fixo===null){const L=await new Promise(r=>{const l=[];let u=0;const f=t=>{if(u)l.push((t-u)/1000);u=t;l.length<16?requestAnimationFrame(f):r(l.slice(3).sort((a,b)=>a-b))};requestAnimationFrame(f)});if(L[4]>.003&&L[4]<.04)per=L[4];await afina();carga(1);requestAnimationFrame(quadro);return setTimeout(()=>{$('carga').classList.add('sumiu');$('entrar').disabled=false},380)}
+ for(const e of document.querySelectorAll('.porta,.pe,#de_novo,#veu,#carga'))e.style.transition='none';$('carga').classList.add('sumiu');if(+fixo>=0){entra();agora=+fixo;T=agora;passada=agora*.7;legenda()}desenha();addEventListener('resize',desenha);setTimeout(desenha,200)}catch(e){console.error(e);$('erro').style.display='grid'}};
 im.src='data:image/jpeg;base64,'+D.jpg;
 }
 </script>
