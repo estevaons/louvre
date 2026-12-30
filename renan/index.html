@@ -46,7 +46,7 @@ button:focus-visible{outline:2px solid #f3d58f;outline-offset:3px}
 <div class="erro" id="erro">Este navegador não consegue mostrar a sala em 3D. Tente abrir o link no Chrome ou no Safari atualizados.</div>
 <script>
 // o navegador guarda a pagina por alguns minutos: ao abrir, confere se ha versao mais nova e troca antes de carregar o resto
-const VERSAO='8ac5dcaad0',vista_=new URLSearchParams(location.search).get('v');
+const VERSAO='c055f041f1',vista_=new URLSearchParams(location.search).get('v');
 fetch('versao.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[0-9a-f]{10}$/.test(v)&&v!==VERSAO&&v!==vista_){const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u)}}).catch(()=>{});
 {const c=document.getElementById('carga'),li=c.querySelectorAll('.ouro path');let v=0;window.carga=x=>{if(x<=v)return;v=x;for(const l of li)l.style.strokeDashoffset=1-v;c.setAttribute('aria-valuenow',Math.round(v*100))}}
 </script>
@@ -337,8 +337,8 @@ float inv(vec3 p,int k){ if(uInv!=k)return 0.; return uInvF*smoothstep(uInvR,uIn
 float tri(float x){return abs(fract(x*.5)*2.-1.);}
 vec3 filme(vec3 c){c*=6.0;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(.4545));}
 vec3 mt(int k,vec2 u){return texture(uMat,vec3(u,float(k))).rgb;}
-vec3 ceuMU(vec2 p){ vec2 a=p.yx; a.y+=.42*sin(a.x*.52+uT*.18)+.20*sin(a.x*1.13-uT*.13+a.y*.6); a.x+=.12*sin(a.y*1.7+uT*.2); vec2 uv=vec2(.03+.94*tri(a.x/5.2+.5),.82+.17*tri(a.y/1.6+.2)); return textureLod(uTelas,vec3(uv,1.),.7).rgb*1.12; }
-vec3 ceuVG(vec2 a){ a+=1.5*(textureLod(uRuido,a*.045+.3,2.).gg*vec2(1.,0.)+textureLod(uRuido,a*.05+.71,2.).gg*vec2(0.,1.)-.5); a+=.10*vec2(sin(uT*.35+a.y*1.7),cos(uT*.3+a.x*1.9)); vec2 uv=vec2(.03+.94*tri(a.x/3.3+.5),.82+.17*tri(a.y/1.25)); return textureLod(uTelas,vec3(uv,3.),1.2).rgb*1.12; }
+vec3 ceuMU(vec2 p){ vec2 a=p.yx; a.y+=.42*sin(a.x*.52+uT*.18)+.20*sin(a.x*1.13-uT*.13+a.y*.6); a.x+=.12*sin(a.y*1.7+uT*.2); vec2 uv=vec2(.03+.94*tri(a.x/5.2+.5),0.872+0.123*tri(a.y/1.159+.2)); return textureLod(uTelas,vec3(uv,1.),.7).rgb*1.12; }
+vec3 ceuVG(vec2 a){ a+=1.5*(textureLod(uRuido,a*.045+.3,2.).gg*vec2(1.,0.)+textureLod(uRuido,a*.05+.71,2.).gg*vec2(0.,1.)-.5); a+=.10*vec2(sin(uT*.35+a.y*1.7),cos(uT*.3+a.x*1.9)); vec2 uv=vec2(.03+.94*tri(a.x/3.3+.5),0.872+0.123*tri(a.y/0.863)); return textureLod(uTelas,vec3(uv,3.),1.2).rgb*1.12; }
 // lago: folhas de ninfeia (rgb, cobertura) a deriva sobre a agua escura
 vec4 lago(vec2 p,out float flor){ flor=0.; vec4 r=vec4(0.); for(int c=0;c<2;c++){ float e=c==0?.86:.52; vec2 q=p/e+float(c)*7.3+vec2(uT*.010,uT*.006),i=floor(q); vec4 h=texture(uRuido,(i+.5)*.0371+float(c)*.2),g=texture(uRuido,(i+.5)*.0713+.4); float vz=ru(i*.045+float(c)*.31); if(vz<.47)continue; vec2 d=(fract(q)-.5-(vec2(h.a,g.a)-.5)*.36)*e; d+=.012*vec2(sin(uT*.7+g.a*9.),cos(uT*.6+h.a*9.)); float R=e*(.20+.13*g.a),L=length(d),a=atan(d.y,d.x)+h.a*6.28; float co=smoothstep(R,R-.012,L)*smoothstep(.10,.16,abs(mod(a,6.2832)-3.1416)+max(0.,.03-L)*9.); vec3 k=mix(vec3(.05,.13,.05),vec3(.17,.26,.09),g.a)*(.8+.35*smoothstep(R*.2,R,L)+.12*cos(a*14.)); k=mix(k,vec3(.24,.10,.08),smoothstep(R-.035,R-.01,L)*.5); if(c==0&&g.a>.60){ float F=.085+.05*h.a; vec2 f=d-vec2(.02); float l=length(f),b=atan(f.y,f.x),pe=F*(.62+.38*abs(cos(b*4.))); float m=smoothstep(pe,pe-.012,l); k=mix(k,mix(vec3(.85,.34,.45),vec3(.95,.80,.78),smoothstep(F,.0,l)+.3*h.a),m); k=mix(k,vec3(.95,.62,.12),smoothstep(.024,.014,l)); co=max(co,m); } r=mix(r,vec4(k,1.),co); } return r; }
 float caustica(vec2 p){ float a=texture(uRuido,p*.055+vec2(uT*.008,uT*.004)).g,b=texture(uRuido,p*.071-vec2(uT*.007,-uT*.006)+.4).g; return pow(1.-min(abs(a-b)*7.,1.),3.); }
